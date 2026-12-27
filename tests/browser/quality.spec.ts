@@ -56,6 +56,21 @@ test('portable document runs from file without loading external assets', async (
   expect(requests).toEqual([])
 })
 
+test('single conversions occupy two full-width rows with timestamp input first', async ({ page }) => {
+  await page.goto('/timestamp/')
+  const rows = page.locator('.converter')
+  await expect(rows).toHaveCount(2)
+  await expect(rows.first().getByRole('textbox', { name: '时间戳' })).toBeVisible()
+  await expect(rows.last().getByRole('textbox', { name: '日期时间' })).toBeVisible()
+  const [top, bottom] = await rows.evaluateAll((cards) =>
+    cards.map((card) => card.getBoundingClientRect().toJSON()),
+  )
+  expect(bottom.top).toBeGreaterThan(top.bottom)
+  expect(bottom.left).toBe(top.left)
+  expect(bottom.width).toBe(top.width)
+  expect(top.width).toBe(await page.locator('.stamp-page').evaluate((el) => el.clientWidth))
+})
+
 test('responsive controls stay inside the viewport', async ({ page }, testInfo) => {
   const widths =
     testInfo.project.name === 'desktop' ? [741, 800, 851, 930, 1024, 1440] : [320, 360, 390, 430, 600, 740]

@@ -324,7 +324,7 @@ watch(zone, (next, prev) => {
 }
 .convert-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gap);
 }
 .converter {
@@ -401,6 +401,29 @@ h2 svg:nth-child(2) {
   color: var(--strong);
   overflow-wrap: anywhere;
 }
+@media (min-width: 821px) {
+  .converter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(24px, 3vw, 44px);
+    padding-block: 20px;
+  }
+  .field-label {
+    margin: 12px 0 5px;
+  }
+  .result-title {
+    grid-area: 1 / 2;
+    align-self: center;
+    margin: 0;
+  }
+  .result-box {
+    grid-area: 2 / 2 / 4;
+    margin-top: 12px;
+    padding: 8px 14px 8px 18px;
+    min-height: 0;
+    gap: 3px;
+  }
+}
 @media (max-width: 980px) {
   .live-panel .clock-art {
     opacity: 0.66;
@@ -422,9 +445,6 @@ h2 svg:nth-child(2) {
 @media (max-width: 820px) {
   .live-panel .clock-art {
     display: none;
-  }
-  .convert-grid {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 640px) {
