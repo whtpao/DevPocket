@@ -1,24 +1,15 @@
-import { copyFile, mkdir, readFile } from 'node:fs/promises'
+import { copyFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
+import { metadataFile, notices } from './scripts/notices.ts'
 
 export default defineConfig({
   plugins: [
     vue(),
     tailwindcss(),
-    {
-      name: 'font-notices',
-      async generateBundle() {
-        const texts = await Promise.all(
-          ['inter', 'jetbrains-mono'].map((name) =>
-            readFile(`node_modules/@fontsource-variable/${name}/LICENSE`, 'utf8'),
-          ),
-        )
-        this.emitFile({ type: 'asset', fileName: 'FONT_LICENSES.txt', source: texts.join('\n\n') })
-      },
-    },
+    notices(),
     {
       name: 'static-tool-routes',
       async writeBundle({ dir }) {
@@ -31,7 +22,7 @@ export default defineConfig({
     },
   ],
   build: {
-    license: { fileName: 'THIRD_PARTY_LICENSES.md' },
+    license: { fileName: metadataFile },
     rolldownOptions: {
       output: {
         // Separate stable vendor code for caching. All tools still load upfront for offline use.

@@ -44,6 +44,8 @@
   --gap: 20px;
   --pad: 25px;
   --bar-h: 70px;
+  --main-top: 34px;
+  --footer-height: 52px;
 }
 :root.dark {
   color-scheme: dark;
@@ -250,8 +252,31 @@ nav a[aria-current]::after {
 .header-actions .icon-btn:last-child {
   margin-right: -7px;
 }
+#app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
 main.wrap {
-  padding: 34px 0 48px;
+  flex: 1;
+  padding-top: var(--main-top);
+}
+.site-footer {
+  height: var(--footer-height);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.site-footer .text-btn {
+  font-size: 12px;
+  padding: 0 6px;
+}
+.site-footer .text-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#app:has(.json-page.full) :is(.site-footer, .site-header) {
+  visibility: hidden;
 }
 .page-title,
 .section-title,
@@ -561,6 +586,7 @@ body:has(dialog[open]) {
     --gap: 14px;
     --radius: 12px;
     --bar-h: 100px;
+    --main-top: 22px;
   }
   .wrap {
     width: calc(100% - 32px);
@@ -598,9 +624,6 @@ body:has(dialog[open]) {
   nav a svg {
     width: 16px;
     height: 16px;
-  }
-  main.wrap {
-    padding: 22px 0 30px;
   }
   h1 {
     font-size: 22px;

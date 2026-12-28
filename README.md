@@ -38,6 +38,14 @@ npm run dev
 
 若网站挂载在子目录，可用 `npx vite build --base=/DevPocket/` 生成对应的站点文件。发布站点时一起保留 `THIRD_PARTY_LICENSES.md` 和 `FONT_LICENSES.txt`。
 
+## 开源许可与版权声明
+
+点击任一工具页底部的「[开源许可与版权声明](docs/licenses.png)」，可按字体与图标、构建工具、运行时依赖查看版本和许可原文，也可以下载[完整声明](THIRD_PARTY_LICENSES.md)。网站和单文件版均已内嵌声明，打开后无需联网即可查阅。第三方许可仅适用于相应组件，不改变 DevPocket 自有代码和图形的授权范围。
+
+- Inter 和 JetBrains Mono 由 Fontsource 提供。Lucide 图标的声明包含源自 Feather 的图标许可。
+- 页面右上角的仓库链接使用 [GitHub 官方品牌包](https://brand.github.com/foundations/logo)中的黑白 Invertocat 图标，保留原始图形和留白。GitHub 和 Invertocat 标识是 GitHub, Inc. 的商标。
+- 构建时，[声明生成脚本](scripts/notices.ts)会读取 Vite 收集的运行时依赖清单，另行收录字体、Tailwind CSS、Vite、Rolldown 和相关插件随包提供的许可。开发服务器使用仓库中的声明文件。升级依赖后运行 `npm run licenses` 更新该文件，再用 `npm run check` 验证网站、离线版与仓库中的声明一致。
+
 ## 使用细节
 
 ### 定时任务

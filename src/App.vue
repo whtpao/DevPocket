@@ -6,6 +6,9 @@ import StampTool from './tools/StampTool.vue'
 import JsonTool from './tools/JsonTool.vue'
 import { dark, toast, manualCopy } from './lib/ui'
 import DialogBox from './components/DialogBox.vue'
+import LicenseDialog from './components/LicenseDialog.vue'
+import githubBlack from './assets/GitHub_Invertocat_Black_Clearspace.svg?inline'
+import githubWhite from './assets/GitHub_Invertocat_White_Clearspace.svg?inline'
 
 const nav = [
   { key: 'crontab', label: 'Crontab', icon: CalendarClock, page: CronTool },
@@ -19,6 +22,7 @@ const path = ref(readPath())
 const active = computed(
   () => nav.find((item) => path.value.slice(base.length).split('/')[0] === item.key) ?? nav[0],
 )
+const showLicenses = ref(false)
 const copyField = ref<HTMLTextAreaElement>()
 const sync = () => {
   path.value = readPath()
@@ -91,11 +95,7 @@ onUnmounted(() => window.removeEventListener('popstate', sync))
           aria-label="GitHub 仓库"
           title="GitHub 仓库"
         >
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-            <path
-              d="M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.1.8-.25.8-.56v-2.16c-3.25.71-3.94-1.37-3.94-1.37-.53-1.36-1.3-1.72-1.3-1.72-1.06-.73.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.75.4-1.27.74-1.56-2.6-.3-5.33-1.3-5.33-5.8 0-1.27.46-2.32 1.2-3.14-.12-.3-.52-1.5.12-3.12 0 0 .98-.31 3.21 1.2a11.05 11.05 0 0 1 5.85 0c2.23-1.51 3.2-1.2 3.2-1.2.65 1.62.24 2.82.13 3.12.74.82 1.19 1.87 1.19 3.14 0 4.52-2.74 5.5-5.34 5.79.42.36.79 1.08.79 2.18v3.18c0 .31.21.67.81.55A11.6 11.6 0 0 0 12 .7Z"
-            />
-          </svg>
+          <img :src="dark ? githubWhite : githubBlack" alt="" width="28" height="28" />
         </a>
       </div>
     </div>
@@ -103,6 +103,10 @@ onUnmounted(() => window.removeEventListener('popstate', sync))
   <main class="wrap">
     <KeepAlive><component :is="active.page" /></KeepAlive>
   </main>
+  <footer class="site-footer wrap">
+    <button class="text-btn" aria-haspopup="dialog" @click="showLicenses = true">开源许可与版权声明</button>
+  </footer>
+  <LicenseDialog v-if="showLicenses" @close="showLicenses = false" />
   <Transition>
     <div v-if="toast" class="toast" role="status">
       <Check :size="17" />

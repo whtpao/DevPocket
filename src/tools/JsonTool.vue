@@ -241,7 +241,7 @@ onDeactivated(() => {
 .json-page {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - var(--bar-h) - 83px);
+  height: calc(100dvh - var(--bar-h) - 1px - var(--main-top) - var(--footer-height));
   min-height: 545px;
 }
 .json-page.full {
@@ -436,9 +436,6 @@ onDeactivated(() => {
   }
 }
 @media (max-width: 740px) {
-  .json-page {
-    height: calc(100dvh - var(--bar-h) - 53px);
-  }
   .json-page.full {
     height: 100dvh;
     padding: 12px;

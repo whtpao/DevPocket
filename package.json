@@ -9,6 +9,7 @@
     "typecheck": "vue-tsc -b",
     "build": "npm run typecheck && vite build && npm run build:offline",
     "build:offline": "node scripts/portable.mjs",
+    "licenses": "vite build && node -e \"require('node:fs').copyFileSync('dist/THIRD_PARTY_LICENSES.md', 'THIRD_PARTY_LICENSES.md')\"",
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
