@@ -27,7 +27,8 @@ export default defineConfig({
     { name: 'mobile', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ],
   webServer: {
-    command: 'npm run preview -- --host 127.0.0.1 --port 4179 --strictPort',
+    // The tests serve dist on their own port even when the interactive preview is still open.
+    command: 'npm run preview -- --host 127.0.0.1 --port 4179 --strictPort --bypass-lock',
     url: baseURL + '/crontab/',
     reuseExistingServer: false,
     timeout: 15000,

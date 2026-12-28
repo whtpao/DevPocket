@@ -58,13 +58,19 @@ for (const target of ['website', 'offline file']) {
   })
 }
 
-test('official repository artwork switches with the theme and keeps its clear space', async ({ page }) => {
+test('both themes use official white artwork on the dark navigation with its clear space', async ({
+  page,
+}) => {
   await page.goto('/')
   const repo = page.getByRole('link', { name: 'GitHub 仓库' })
   await expect(repo).toHaveAttribute('href', 'https://github.com/whtpao/DevPocket')
-  for (const variant of ['Black', 'White']) {
-    if (variant === 'White') await page.getByRole('button', { name: '切换深色模式' }).click()
-    const original = await read('src/assets/GitHub_Invertocat_' + variant + '_Clearspace.svg')
+  const original = await read('src/assets/GitHub_Invertocat_White_Clearspace.svg')
+  for (const dark of [false, true]) {
+    if (dark) await page.getByRole('button', { name: '切换深色模式' }).click()
+    await expect(page.getByRole('banner')).toHaveCSS(
+      'background-color',
+      dark ? 'rgb(12, 17, 33)' : 'rgb(20, 27, 55)',
+    )
     const image = repo.locator('img')
     await expect(image).toBeVisible()
     const svg = await image.evaluate(async (el) => {
@@ -73,7 +79,7 @@ test('official repository artwork switches with the theme and keeps its clear sp
       return decodeURIComponent(el.src.split(',')[1]).replaceAll("'", '"')
     })
     expect(svg).toContain('viewBox="0 0 128 128"')
-    expect(svg).toContain('fill="' + variant.toLowerCase() + '"')
+    expect(svg).toContain('fill="white"')
     expect(svg).toContain(original.match(/<path d="[^"]+"/)![0])
   }
 })

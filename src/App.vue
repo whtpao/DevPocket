@@ -7,7 +7,6 @@ import JsonTool from './tools/JsonTool.vue'
 import { dark, toast, manualCopy } from './lib/ui'
 import DialogBox from './components/DialogBox.vue'
 import LicenseDialog from './components/LicenseDialog.vue'
-import githubBlack from './assets/GitHub_Invertocat_Black_Clearspace.svg?inline'
 import githubWhite from './assets/GitHub_Invertocat_White_Clearspace.svg?inline'
 
 const nav = [
@@ -58,25 +57,28 @@ onUnmounted(() => window.removeEventListener('popstate', sync))
   <header class="site-header">
     <div class="wrap header-row">
       <a class="brand" :href="base" aria-label="DevPocket 首页" @click="go($event, base)">
-        <img src="./assets/pocket.svg" alt="" width="36" height="36" />
+        <img class="brand-mark" src="./assets/pocket.svg" alt="" width="33" height="33" />
         DevPocket
       </a>
+      <span class="rail-caption">开发工具</span>
       <nav aria-label="开发工具">
         <a
           v-for="item in nav"
           :key="item.key"
           :href="`${base}${item.key}/`"
           :aria-current="item.key === active.key ? 'page' : undefined"
+          :title="item.label"
           @click="go($event, `${base}${item.key}/`)"
         >
           <component :is="item.icon" :size="18" />
-          {{ item.label }}
+          <span>{{ item.label }}</span>
         </a>
       </nav>
       <div class="header-actions">
         <span class="local-notice" title="输入只在当前标签页内处理，刷新后清除">
           <ShieldCheck :size="16" />
           本地处理
+          <small>输入仅在当前页面处理，刷新后清除。</small>
         </span>
         <button
           class="icon-btn"
@@ -86,6 +88,7 @@ onUnmounted(() => window.removeEventListener('popstate', sync))
         >
           <Sun v-if="dark" :size="19" />
           <Moon v-else :size="19" />
+          <span>{{ dark ? '浅色模式' : '深色模式' }}</span>
         </button>
         <a
           class="icon-btn"
@@ -95,7 +98,8 @@ onUnmounted(() => window.removeEventListener('popstate', sync))
           aria-label="GitHub 仓库"
           title="GitHub 仓库"
         >
-          <img :src="dark ? githubWhite : githubBlack" alt="" width="28" height="28" />
+          <img :src="githubWhite" alt="" width="28" height="28" />
+          <span>GitHub 仓库</span>
         </a>
       </div>
     </div>

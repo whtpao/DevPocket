@@ -14,7 +14,7 @@
 | [时间戳转换](docs/timestamp.png) · `/timestamp/` | 暂停实时时钟，按秒或毫秒双向换算，批量粘贴并按原行号复制结果 |
 | [JSON 工具](docs/json.png) · `/json/` | 语法高亮、错误定位、格式化、压缩、转义与反转义、树形折叠、重复键提示 |
 
-首页直接进入 Crontab。工具间切换会保留当前标签页的草稿，刷新后清除。输入和结果不会写入网址、浏览器持久化存储或发送给服务器。脚本、字体与图标均随应用分发，页面加载完成后可以断网切换工具。
+首页直接进入 Crontab。桌面端用左侧导航切换工具，窄屏自动改用顶部导航。工具间切换会保留当前标签页的草稿，刷新后清除。输入和结果不会写入网址、浏览器持久化存储或发送给服务器。脚本、字体与图标均随应用分发，页面加载完成后可以断网切换工具。
 
 ## 本地运行
 
@@ -43,12 +43,14 @@ npm run dev
 点击任一工具页底部的「[开源许可与版权声明](docs/licenses.png)」，可按字体与图标、构建工具、运行时依赖查看版本和许可原文，也可以下载[完整声明](THIRD_PARTY_LICENSES.md)。网站和单文件版均已内嵌声明，打开后无需联网即可查阅。第三方许可仅适用于相应组件，不改变 DevPocket 自有代码和图形的授权范围。
 
 - Inter 和 JetBrains Mono 由 Fontsource 提供。Lucide 图标的声明包含源自 Feather 的图标许可。
-- 页面右上角的仓库链接使用 [GitHub 官方品牌包](https://brand.github.com/foundations/logo)中的黑白 Invertocat 图标，保留原始图形和留白。GitHub 和 Invertocat 标识是 GitHub, Inc. 的商标。
+- 导航栏的仓库链接使用 [GitHub 官方品牌包](https://brand.github.com/foundations/logo)中的白色 Invertocat 图标，两种主题都使用深色导航背景，保留原始图形和留白。GitHub 和 Invertocat 标识是 GitHub, Inc. 的商标。
 - 构建时，[声明生成脚本](scripts/notices.ts)会读取 Vite 收集的运行时依赖清单，另行收录字体、Tailwind CSS、Vite、Rolldown 和相关插件随包提供的许可。开发服务器使用仓库中的声明文件。升级依赖后运行 `npm run licenses` 更新该文件，再用 `npm run check` 验证网站、离线版与仓库中的声明一致。
 
 ## 使用细节
 
 ### 定时任务
+
+输入表达式后，表单下方实时列出未来 7 次执行时间。桌面端右侧显示下一次执行时间和字段解析，[手机端](docs/crontab-mobile.png)将这些信息排在列表之后。点击「计算时间」或按回车时，页面会尽量将结果滚动到可见区域。
 
 只填写表达式。工具只计算时间，不会执行命令或创建定时任务。结果严格晚于起始时刻，指定年份内不足 7 次时只显示剩余次数。
 

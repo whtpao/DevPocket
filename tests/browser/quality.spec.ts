@@ -75,7 +75,10 @@ test('single conversions occupy two full-width rows with timestamp input first',
   expect(bottom.top).toBeGreaterThan(top.bottom)
   expect(bottom.left).toBe(top.left)
   expect(bottom.width).toBe(top.width)
-  expect(top.width).toBe(await page.locator('.stamp-page').evaluate((el) => el.clientWidth))
+  // Use the same subpixel measurements for the container and its two rows.
+  const frame = await page.locator('.stamp-page').evaluate((el) => el.getBoundingClientRect().toJSON())
+  expect(top.width).toBe(frame.width)
+  expect(top.left).toBe(frame.left)
 })
 
 test('responsive controls stay inside the viewport', async ({ page }, testInfo) => {
@@ -107,4 +110,73 @@ test('responsive controls stay inside the viewport', async ({ page }, testInfo) 
   await page.getByRole('link', { name: 'JSON 工具' }).click()
   await page.getByRole('button', { name: '载入示例' }).click()
   await check()
+})
+
+test('the next seven runs stay directly under the form before and after editing', async ({ page }, info) => {
+  const desktop = info.project.name === 'desktop'
+  await page.setViewportSize(desktop ? { width: 1360, height: 768 } : { width: 390, height: 844 })
+  await page.goto('/crontab/')
+  const expression = page.getByRole('textbox', { name: 'Cron 表达式' })
+  const rows = page.locator('.runs tbody tr')
+  async function expectPlacement() {
+    const { form, list, extra, fields } = await page.evaluate(() => {
+      const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().toJSON()
+      return {
+        form: rect('.cron-form'),
+        list: rect('.run-card'),
+        extra: rect('.next-event'),
+        fields: rect('.breakdown'),
+      }
+    })
+    expect(list.left).toBe(form.left)
+    expect(list.width).toBe(form.width)
+    expect(list.top).toBeGreaterThan(form.bottom)
+    expect(list.top - form.bottom).toBeLessThanOrEqual(20)
+    if (desktop) {
+      expect(extra.left).toBeGreaterThan(list.right)
+      expect(fields.left).toBe(extra.left)
+      expect(list.width).toBeGreaterThan(extra.width)
+    } else {
+      expect(extra.top).toBeGreaterThan(list.bottom)
+      expect(fields.top).toBeGreaterThan(extra.bottom)
+    }
+  }
+  await expect(rows).toHaveCount(7)
+  await page.evaluate(() => document.fonts.ready)
+  await expectPlacement()
+  await expect(rows.last()).toBeInViewport({ ratio: 1 })
+  await page.getByRole('textbox', { name: '起始时间' }).fill('2026-12-27 21:38:50')
+  await expression.fill('0 9,15 * * 1-5')
+  await expect(rows.first()).toContainText('09:00:00')
+  await expect(rows.last()).toContainText('2026-12-31')
+  await expect(page.locator('.next-event .next-value')).toContainText('09:00:00')
+  await expect(page.locator('.next-event .calendar-art text')).toHaveText('28')
+  await expectPlacement()
+  await expression.fill('60 * * * *')
+  await expect(page.locator('.run-empty')).toBeVisible()
+  await expect(rows).toHaveCount(0)
+  await expect(page.locator('.next-event')).toHaveCount(0)
+  await page.getByRole('button', { name: '每小时', exact: true }).click()
+  await expect(rows).toHaveCount(7)
+  await expectPlacement()
+})
+
+test('live edits keep the viewport stable and explicit calculation reveals the list on short screens', async ({
+  page,
+}, info) => {
+  const desktop = info.project.name === 'desktop'
+  await page.setViewportSize(desktop ? { width: 1280, height: 610 } : { width: 360, height: 640 })
+  await page.goto('/crontab/')
+  const input = page.getByRole('textbox', { name: 'Cron 表达式' })
+  const rows = page.locator('.runs tbody tr')
+  await input.fill('0 15 * * *')
+  await expect(rows).toHaveCount(7)
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  await expect(rows.last()).not.toBeInViewport()
+  if (desktop) await input.press('Enter')
+  else await page.getByRole('button', { name: '计算时间' }).click()
+  await expect(rows.last()).toBeInViewport({ ratio: 1 })
+  const title = await page.locator('.run-card h2').boundingBox()
+  const top = desktop ? 0 : await page.getByRole('banner').evaluate((el) => el.getBoundingClientRect().bottom)
+  expect(title!.y).toBeGreaterThanOrEqual(top)
 })

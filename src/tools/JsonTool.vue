@@ -150,7 +150,10 @@ onDeactivated(() => {
       <div class="panes">
         <div class="pane" :class="{ inactive: activePane !== 'source' }">
           <div class="pane-head">
-            <span class="pane-heading">原文</span>
+            <span class="pane-heading">
+              <FileText :size="15" />
+              原文
+            </span>
             <span class="muted text-xs">{{ lines }} 行 · {{ size }}</span>
           </div>
           <JsonEditor
@@ -165,6 +168,10 @@ onDeactivated(() => {
         </div>
         <div class="pane" :class="{ inactive: activePane !== 'result' }">
           <div class="pane-head">
+            <span class="pane-heading result-heading">
+              <Braces :size="15" />
+              结果
+            </span>
             <div class="view-switch">
               <button :aria-pressed="!asTree" @click="asTree = false">
                 <AlignLeft :size="15" />
@@ -202,7 +209,53 @@ onDeactivated(() => {
               <button class="text-btn" @click="locate">查看第 {{ result.error.line }} 行的错误</button>
             </template>
             <template v-else>
-              <Braces :size="42" :stroke-width="1.3" />
+              <svg class="empty-art" viewBox="0 0 130 94" aria-hidden="true" fill="none">
+                <ellipse cx="65" cy="80" rx="49" ry="5" fill="var(--well)" />
+                <g transform="rotate(-12,62,51)">
+                  <rect
+                    x="27"
+                    y="16"
+                    width="61"
+                    height="62"
+                    rx="8"
+                    fill="var(--tint)"
+                    stroke="currentColor"
+                    stroke-opacity=".32"
+                  />
+                  <path
+                    d="M35 27h38M35 34h18M35 41h27"
+                    stroke="currentColor"
+                    opacity=".5"
+                    stroke-linecap="round"
+                    stroke-width="2"
+                  />
+                </g>
+                <rect
+                  x="42"
+                  y="12"
+                  width="61"
+                  height="67"
+                  rx="8"
+                  fill="var(--paper)"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                />
+                <path
+                  d="M42 29h61M49 21h.5m5 0h.5m5 0h.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+                <g stroke="currentColor" stroke-width="2.7" stroke-linecap="round">
+                  <path d="M67 42c-7 0-1 10-7 11 6 1 0 11 7 11m11-22c7 0 1 10 7 11-6 1 0 11-7 11" />
+                </g>
+                <path
+                  d="M116 18v10m-5-5h10M18 52v8m-4-4h8"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+              </svg>
               <span>处理结果会显示在这里</span>
               <button class="text-btn positive" @click="sample">试用示例 JSON</button>
             </template>
@@ -241,7 +294,7 @@ onDeactivated(() => {
 .json-page {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - var(--bar-h) - 1px - var(--main-top) - var(--footer-height));
+  height: calc(100dvh - var(--bar-h) - var(--main-top) - var(--footer-height));
   min-height: 545px;
 }
 .json-page.full {
@@ -283,24 +336,27 @@ onDeactivated(() => {
   gap: 20px;
 }
 .json-actions .text-btn {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--body);
 }
 .json-actions .text-btn:hover {
   color: var(--active);
 }
 .json-bar {
-  padding: 16px 20px;
+  padding: 14px 18px;
   border-bottom: 1px solid var(--line);
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
 }
 .json-modes button {
-  padding: 0 14px;
+  padding: 0 11px;
+}
+.json-options .button.primary {
+  padding-inline: 12px;
 }
 .json-options {
-  gap: 16px;
+  gap: 12px;
 }
 .preserve {
   gap: 7px;
@@ -331,22 +387,52 @@ onDeactivated(() => {
 }
 .pane-head {
   background: var(--soft);
-  min-height: 45px;
+  min-height: 41px;
   padding: 0 20px;
   border-bottom: 1px solid var(--rule);
   justify-content: space-between;
   gap: 10px;
 }
+.pane:focus-within .pane-head {
+  box-shadow: inset 0 -2px var(--accent);
+}
+.pane:nth-child(2) .pane-head {
+  background: var(--output);
+}
+.pane:last-child .editor,
+.pane:last-child .json-empty {
+  background: color-mix(in srgb, var(--output) 40%, var(--paper));
+}
+.pane:last-child .editor :deep(.cm-gutters) {
+  background: transparent;
+}
 .pane-heading {
-  font-size: 14px;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 620;
+}
+.pane-heading svg {
+  color: var(--active);
+}
+.result-heading {
+  margin-right: 5px;
+  padding-right: 14px;
+  border-right: 1px solid var(--input);
 }
 .view-switch {
-  gap: 16px;
+  margin-right: auto;
+  gap: 12px;
+}
+@media (max-width: 1250px) {
+  .result-heading {
+    display: none;
+  }
 }
 .view-switch button {
   gap: 5px;
-  height: 45px;
+  height: 41px;
   font-size: 13px;
   color: var(--body);
   border-bottom: 2px solid transparent;
@@ -367,17 +453,27 @@ onDeactivated(() => {
   color: var(--muted);
   font-size: 14px;
 }
-.json-empty > svg:not(.error) {
-  color: var(--input);
+.empty-art {
+  width: 112px;
+  height: auto;
+  color: var(--active);
+  flex: none;
   margin-bottom: 8px;
 }
 .json-empty .positive {
   color: var(--active);
+  padding: 0 12px;
+  background: var(--tint);
+  border-radius: 8px;
+  font-weight: 550;
+}
+.json-empty .positive:hover {
+  color: var(--strong);
 }
 .json-status {
-  padding: 11px 20px;
+  padding: 9px 20px;
   border-top: 1px solid var(--line);
-  min-height: 44px;
+  min-height: 40px;
   font-size: 13px;
 }
 .json-status :is(span, button) {
@@ -436,6 +532,15 @@ onDeactivated(() => {
   }
 }
 @media (max-width: 740px) {
+  .json-bar {
+    padding: 11px 12px;
+  }
+  .empty-art {
+    width: 80px;
+  }
+  .json-page.full h1 {
+    font-size: 18px;
+  }
   .json-page.full {
     height: 100dvh;
     padding: 12px;

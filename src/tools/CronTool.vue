@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch, onActivated, onDeactivated } from 'vue'
+import { computed, nextTick, ref, watch, onActivated, onDeactivated } from 'vue'
 import {
   BookOpen,
   Zap,
@@ -21,11 +21,12 @@ import CopyButton from '../components/CopyButton.vue'
 import DateBox from '../components/DateBox.vue'
 import ZonePicker from '../components/ZonePicker.vue'
 import DialogBox from '../components/DialogBox.vue'
-import ClockArt from '../components/ClockArt.vue'
+import CalendarArt from '../components/CalendarArt.vue'
 
 const dialect = ref<Dialect>('linux')
 const expressions = ref({ ...defaultCron })
 const input = ref<HTMLInputElement>()
+const runTable = ref<HTMLTableElement>()
 const expression = computed({
   get: () => expressions.value[dialect.value],
   set: (value) => {
@@ -93,6 +94,12 @@ function calculate() {
   now.value = Date.now()
   if (!expression.value.trim()) input.value?.focus()
 }
+async function submit() {
+  calculate()
+  await nextTick()
+  // Only explicit submissions may move the viewport. Live edits keep the input in place.
+  runTable.value?.scrollIntoView({ block: 'nearest' })
+}
 function fill(value: string) {
   expression.value = value
   calculate()
@@ -141,75 +148,79 @@ const hints = [
       <h1>Crontab 执行时间计算</h1>
       <ZonePicker />
     </div>
-    <form class="card cron-form" @submit.prevent="calculate">
-      <div class="form-head">
-        <div class="segmented dialect-tabs" role="group" aria-label="表达式类型">
-          <button
-            v-for="(name, key) in dialectNames"
-            :key="key"
-            type="button"
-            :aria-pressed="dialect === key"
-            @click="switchDialect(key)"
-          >
-            {{ key === 'linux' ? name : 'Java (' + name + ')' }}
+    <div class="cron-grid" :class="{ 'has-next': runs.length }">
+      <form class="card cron-form" @submit.prevent="submit">
+        <div class="form-head">
+          <div class="segmented dialect-tabs" role="group" aria-label="表达式类型">
+            <button
+              v-for="(name, key) in dialectNames"
+              :key="key"
+              type="button"
+              :aria-pressed="dialect === key"
+              @click="switchDialect(key)"
+            >
+              {{ key === 'linux' ? name : 'Java (' + name + ')' }}
+            </button>
+          </div>
+          <div class="origin">
+            <span>起始时间</span>
+            <DateBox v-model="start" label="起始时间" placeholder="从现在开始" :invalid="!!origin.error" />
+          </div>
+        </div>
+        <div class="expr-row">
+          <div class="control expression" :class="{ invalid: attempted && (parsed.error || output.error) }">
+            <Terminal :size="22" />
+            <input
+              ref="input"
+              v-model="expression"
+              aria-label="Cron 表达式"
+              autocomplete="off"
+              :spellcheck="false"
+              class="mono"
+              placeholder="输入 Cron 表达式"
+              :aria-invalid="attempted && !!parsed.error"
+              @input="onEdit"
+            />
+            <button v-if="expression" type="button" aria-label="清空表达式" class="icon-btn" @click="clear">
+              <X :size="17" />
+            </button>
+            <CopyButton :text="expression" label="复制表达式" :disabled="!expression.trim()" />
+          </div>
+          <button type="submit" class="button primary compute">
+            <Play :size="17" />
+            计算时间
           </button>
         </div>
-        <div class="origin">
-          <span>起始时间</span>
-          <DateBox v-model="start" label="起始时间" placeholder="从现在开始" :invalid="!!origin.error" />
-        </div>
-      </div>
-      <div class="expr-row">
-        <div class="control expression" :class="{ invalid: attempted && (parsed.error || output.error) }">
-          <Terminal :size="22" />
-          <input
-            ref="input"
-            v-model="expression"
-            aria-label="Cron 表达式"
-            autocomplete="off"
-            :spellcheck="false"
-            class="mono"
-            placeholder="输入 Cron 表达式"
-            :aria-invalid="attempted && !!parsed.error"
-            @input="onEdit"
-          />
-          <button v-if="expression" type="button" aria-label="清空表达式" class="icon-btn" @click="clear">
-            <X :size="17" />
-          </button>
-          <CopyButton :text="expression" label="复制表达式" :disabled="!expression.trim()" />
-        </div>
-        <button type="submit" class="button primary compute">
-          <Play :size="17" />
-          计算时间
-        </button>
-      </div>
-      <p v-if="error && attempted" role="alert" class="flex items-center gap-2 error mt-3 text-sm break-all">
-        <CircleAlert :size="16" />
-        {{ error }}
-      </p>
-      <div class="shortcuts">
-        <span class="quick-label">
-          <Zap :size="15" />
-          常用
-        </span>
-        <button
-          v-for="p in presets"
-          :key="p.title"
-          type="button"
-          class="preset"
-          :aria-pressed="expression === p[dialect]"
-          @click="fill(p[dialect])"
+        <p
+          v-if="error && attempted"
+          role="alert"
+          class="flex items-center gap-2 error mt-3 text-sm break-all"
         >
-          {{ p.title }}
-        </button>
-        <button type="button" class="text-btn help-link" @click="syntax = true">
-          <BookOpen :size="16" />
-          语法速查
-        </button>
-      </div>
-    </form>
+          <CircleAlert :size="16" />
+          {{ error }}
+        </p>
+        <div class="shortcuts">
+          <span class="quick-label">
+            <Zap :size="15" />
+            常用
+          </span>
+          <button
+            v-for="p in presets"
+            :key="p.title"
+            type="button"
+            class="preset"
+            :aria-pressed="expression === p[dialect]"
+            @click="fill(p[dialect])"
+          >
+            {{ p.title }}
+          </button>
+          <button type="button" class="text-btn help-link" @click="syntax = true">
+            <BookOpen :size="16" />
+            语法速查
+          </button>
+        </div>
+      </form>
 
-    <div class="cron-grid">
       <section class="card run-card">
         <div class="section-title">
           <h2>
@@ -225,7 +236,7 @@ const hints = [
           />
         </div>
         <template v-if="runs.length">
-          <table class="runs">
+          <table ref="runTable" class="runs" aria-label="执行时间列表">
             <thead>
               <tr>
                 <th>
@@ -263,9 +274,27 @@ const hints = [
         </div>
       </section>
 
+      <section v-if="runs.length" class="card next-event time-banner">
+        <CalendarArt :date="runs[0].date" />
+        <div class="event-readout">
+          <h2>
+            <span class="event-light"></span>
+            下次执行
+          </h2>
+          <div class="next-value">
+            <strong class="mono">{{ runs[0].time }}</strong>
+            <CopyButton :text="copyText(runs[0])" label="复制下次执行时间" />
+          </div>
+          <div class="event-meta">
+            {{ runs[0].date }}
+            <span>{{ runs[0].weekday }}</span>
+            <span v-if="containsFold">UTC{{ runs[0].offset }}</span>
+          </div>
+        </div>
+      </section>
+
       <section class="card breakdown">
         <div class="analysis-banner">
-          <ClockArt />
           <h2>
             <ScanText :size="19" />
             表达式解析

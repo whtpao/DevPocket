@@ -216,10 +216,13 @@ defineExpose({ reveal })
   text-underline-offset: 3px;
 }
 .token-string {
-  color: var(--active);
+  color: #056e54;
+}
+.dark .token-string {
+  color: #82dfca;
 }
 .token-key {
-  color: #305daa;
+  color: #434bb6;
 }
 .token-number {
   color: #ad550c;
@@ -233,7 +236,7 @@ defineExpose({ reveal })
   color: var(--muted);
 }
 .dark .token-key {
-  color: #91bfff;
+  color: #b0bfff;
 }
 .dark .token-number {
   color: #ffc16d;

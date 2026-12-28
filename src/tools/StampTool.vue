@@ -5,7 +5,7 @@ import ZonePicker from '../components/ZonePicker.vue'
 import DateBox from '../components/DateBox.vue'
 import UnitPicker from '../components/UnitPicker.vue'
 import CopyButton from '../components/CopyButton.vue'
-import ClockArt from '../components/ClockArt.vue'
+import CalendarArt from '../components/CalendarArt.vue'
 import BatchConverter from './BatchConverter.vue'
 import { currentZone, zone } from '../lib/ui'
 import {
@@ -96,11 +96,11 @@ watch(zone, (next, prev) => {
       <h1>时间戳转换</h1>
       <ZonePicker />
     </div>
-    <section class="card live-panel">
-      <ClockArt :time="liveText.slice(11)" />
+    <section class="card live-panel time-banner">
+      <CalendarArt :date="liveText.slice(0, 10)" />
       <div class="live-left">
         <div class="live-label" :class="{ paused: !live }">
-          <i></i>
+          <i class="event-light"></i>
           当前时间戳
           <span v-if="!live">已暂停</span>
         </div>
@@ -218,28 +218,13 @@ watch(zone, (next, prev) => {
 
 <style scoped>
 .live-panel {
-  background: linear-gradient(106deg, #e5faf1, #f3fcf8 94%);
-  border-color: #ccecdf;
-  display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: 22px clamp(24px, 3vw, 36px);
-  color: var(--strong);
-  overflow: hidden;
-  position: relative;
-  isolation: isolate;
+  padding: 20px 28px;
 }
-.dark .live-panel {
-  background: linear-gradient(105deg, #113b33, #18302c);
-  border-color: #285348;
-}
-.live-panel .clock-art {
-  position: absolute;
-  right: 28%;
-  width: 264px;
-  height: 177px;
-  z-index: -1;
-  opacity: 0.8;
+.live-panel .calendar-art {
+  right: 29%;
+  height: 97%;
+  max-width: 22%;
 }
 .live-actions {
   display: flex;
@@ -247,35 +232,43 @@ watch(zone, (next, prev) => {
   align-items: center;
 }
 .live-actions .segmented {
-  background: color-mix(in srgb, var(--tint), var(--line) 24%);
+  background: #02162f38;
+  padding: 4px;
 }
 .live-actions .segmented button {
   height: 32px;
   padding-inline: 18px;
   font-size: 14px;
+  color: #fff;
+}
+.live-actions .segmented button[aria-pressed='true'] {
+  color: #3844cc;
+  background: #fff;
+}
+.live-actions .button {
+  height: 40px;
+  background: #161e6866;
+  border-color: #ffffff55;
+  color: white;
+}
+.live-actions .button:hover:not(:disabled) {
+  background: #161e6888;
+  border-color: #ffffff88;
+  color: white;
 }
 .live-label {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   font-size: 14px;
-  font-weight: 560;
-}
-.live-label i {
-  width: 8px;
-  height: 8px;
-  border-radius: 100%;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px #00af781c;
-  margin-left: 3px;
+  font-weight: 550;
 }
 .paused i {
-  background: var(--faint);
-  box-shadow: 0 0 0 4px #8c98aa1c;
+  background: #d6dfe5;
+  box-shadow: none;
 }
 .paused span {
   font-size: 12px;
-  color: var(--muted);
 }
 .live-digits {
   display: flex;
@@ -285,14 +278,9 @@ watch(zone, (next, prev) => {
 }
 .live-digits strong {
   font-size: 38px;
-  font-weight: 660;
-  letter-spacing: -1px;
+  font-weight: 615;
+  letter-spacing: -1.3px;
   line-height: 1.3;
-  color: var(--ink);
-}
-.live-digits :deep(svg) {
-  width: 19px;
-  height: 19px;
 }
 .live-date,
 .date-meta {
@@ -301,26 +289,34 @@ watch(zone, (next, prev) => {
   gap: 8px;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
-  color: var(--muted);
+}
+.live-date {
+  color: #f1f4ff;
+}
+.date-meta {
+  color: var(--output-muted);
 }
 .mode-select {
-  border-bottom: 1px solid var(--line);
   display: flex;
-  gap: 28px;
-  margin: 18px 0 22px;
+  margin: 22px 0 var(--gap);
+  gap: 8px;
 }
 .mode-select button {
-  padding: 14px 3px;
-  font-size: 15px;
+  padding: 8px 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   color: var(--muted);
-  font-weight: 520;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  font-size: 14px;
+  font-weight: 550;
 }
 .mode-select button[aria-pressed='true'] {
-  color: var(--active);
-  border-color: var(--accent);
-  font-weight: 650;
+  background: var(--paper);
+  color: var(--strong);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+.mode-select button:hover {
+  background: var(--hover);
 }
 .convert-grid {
   display: grid;
@@ -329,6 +325,14 @@ watch(zone, (next, prev) => {
 }
 .converter {
   padding: var(--pad);
+}
+.converter h2 svg:first-child {
+  color: var(--active);
+  background: var(--tint);
+  padding: 5px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
 }
 h2 svg:nth-child(2) {
   color: var(--muted);
@@ -372,7 +376,8 @@ h2 svg:nth-child(2) {
   margin: 24px 0 10px;
 }
 .result-box {
-  background: var(--soft);
+  background: var(--output);
+  border: 1px solid var(--output-line);
   border-radius: 10px;
   padding: 14px 14px 14px 18px;
   min-height: 111px;
@@ -388,8 +393,18 @@ h2 svg:nth-child(2) {
   font-size: 17px;
   font-weight: 560;
 }
+.result-line .mono,
+.result-line .icon-btn {
+  color: var(--strong);
+}
+.result-line .mono {
+  font-weight: 590;
+}
+.result-line .icon-btn:hover {
+  background: var(--tint);
+}
 .out-unit {
-  color: var(--muted);
+  color: var(--output-muted);
   font-size: 13px;
   width: 32px;
   font-weight: 450;
@@ -398,7 +413,7 @@ h2 svg:nth-child(2) {
   margin-left: auto;
 }
 .date-output {
-  color: var(--strong);
+  letter-spacing: -0.25px;
   overflow-wrap: anywhere;
 }
 @media (min-width: 821px) {
@@ -406,10 +421,10 @@ h2 svg:nth-child(2) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: clamp(24px, 3vw, 44px);
-    padding-block: 20px;
+    padding-block: 19px;
   }
   .field-label {
-    margin: 12px 0 5px;
+    margin: 8px 0 5px;
   }
   .result-title {
     grid-area: 1 / 2;
@@ -418,17 +433,21 @@ h2 svg:nth-child(2) {
   }
   .result-box {
     grid-area: 2 / 2 / 4;
-    margin-top: 12px;
+    margin-top: 8px;
     padding: 8px 14px 8px 18px;
     min-height: 0;
     gap: 3px;
   }
 }
-@media (max-width: 980px) {
-  .live-panel .clock-art {
-    opacity: 0.66;
-    right: 32%;
-    width: 176px;
+@media (max-width: 1330px) {
+  .live-panel .calendar-art {
+    right: 31%;
+    max-width: 19%;
+  }
+}
+@media (max-width: 979px) {
+  .live-panel .calendar-art {
+    display: none;
   }
   .live-digits strong {
     font-size: 32px;
@@ -442,11 +461,7 @@ h2 svg:nth-child(2) {
     padding-inline: 9px;
   }
 }
-@media (max-width: 820px) {
-  .live-panel .clock-art {
-    display: none;
-  }
-}
+
 @media (max-width: 640px) {
   .live-panel {
     padding: 17px;
@@ -454,12 +469,12 @@ h2 svg:nth-child(2) {
     align-items: flex-start;
     gap: 16px;
   }
-  .live-panel .clock-art {
+  .live-panel .calendar-art {
     display: block;
-    right: -35px;
-    width: 166px;
-    bottom: -29px;
-    opacity: 0.8;
+    right: 1%;
+    bottom: 2px;
+    max-width: 31%;
+    height: 74px;
   }
   .live-digits strong {
     font-size: clamp(25px, 7.3vw, 32px);
@@ -468,10 +483,10 @@ h2 svg:nth-child(2) {
     gap: 5px;
   }
   .live-actions {
-    gap: 10px;
+    gap: 8px;
   }
   .live-actions .button {
-    height: 33px;
+    height: 35px;
     padding-inline: 10px;
     font-size: 13px;
     gap: 4px;
@@ -482,10 +497,10 @@ h2 svg:nth-child(2) {
     height: 27px;
   }
   .mode-select {
-    margin: 10px 0 15px;
+    margin: 14px 0;
   }
   .mode-select button {
-    padding: 10px 3px;
+    padding: 7px 14px;
     font-size: 14px;
   }
   .result-box {
@@ -523,7 +538,7 @@ h2 svg:nth-child(2) {
   }
 }
 @media (max-width: 375px) {
-  .live-panel .clock-art {
+  .live-panel .calendar-art {
     display: none;
   }
   .live-digits strong {
